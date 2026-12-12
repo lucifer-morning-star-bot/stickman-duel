@@ -532,3 +532,61 @@ h2 {
 .chat-chip:active {
   background: var(--secondary);
 }
+/* --- MOBILE LANDSCAPE FULLSCREEN BOOST --- */
+@media (max-height: 520px) and (orientation: landscape) {
+  #hud {
+    padding: 3px 10px;
+    gap: 6px;
+  }
+
+  .center-info {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .hp-track {
+    height: 9px;
+    max-width: 110px;
+  }
+
+  .tag, .hp-num, .badge, .wind {
+    font-size: 0.7rem;
+  }
+
+  .w-btn {
+    padding: 2px 6px;
+    font-size: 0.68rem;
+  }
+
+  #arena-wrap {
+    padding: 2px;
+  }
+
+  #gameCanvas {
+    max-width: calc((100dvh - 34px) * (1000 / 560));
+    max-height: calc(100dvh - 34px);
+    border-radius: 6px;
+  }
+
+  #dodge-controls {
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .dodge-btn {
+    padding: 8px 14px;
+    font-size: 0.78rem;
+  }
+
+  .card {
+    padding: 14px 16px;
+    max-height: 94dvh;
+    overflow-y: auto;
+  }
+
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.2rem; }
+  .subtitle { margin-bottom: 10px; font-size: 0.78rem; }
+  .btn { padding: 9px 12px; font-size: 0.85rem; }
+}
