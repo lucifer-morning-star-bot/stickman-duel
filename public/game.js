@@ -613,12 +613,13 @@
         if (!target.alive || target.slot === p.owner) continue;
         if (roomGameMode === 'teams' && shooter && target.team === shooter.team) continue;
 
-        const distHead = Math.hypot(p.x - target.x, p.y - (target.y - 68));
-        const inBody = Math.abs(p.x - target.x) < 15 && p.y >= target.y - 54 && p.y <= target.y - 12;
+        const distHead = Math.hypot(p.x - target.x, p.y - (target.y - 84));
+        const inBody = Math.abs(p.x - target.x) < 18 && p.y >= target.y - 68 && p.y <= target.y - 14;
 
-        if (distHead <= 14 || inBody) {
+        if (distHead <= 17 || inBody) {
           p.active = false;
-          const isHeadshot = distHead <= 14;
+          const isHeadshot = distHead <= 17;
+
           const wSpec = WEAPONS[p.weapon];
           const damage = isHeadshot ? wSpec.headDmg : wSpec.bodyDmg;
 
@@ -756,55 +757,108 @@
     ctx.strokeStyle = pullRatio > 0.85 ? '#f85149' : '#3fb950'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(me.x, me.y - 42, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pullRatio); ctx.stroke();
   }
-
   function drawStickman(f) {
     ctx.strokeStyle = f.hitFlash > 0 ? '#ffffff' : f.color;
-    ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
 
-    ctx.beginPath(); ctx.arc(f.x, f.y - 68, 11, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(f.x, f.y - 57); ctx.lineTo(f.x, f.y - 26); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(f.x, f.y - 26); ctx.lineTo(f.x - 11, f.y);
-    ctx.moveTo(f.x, f.y - 26); ctx.lineTo(f.x + 11, f.y); ctx.stroke();
+    // Larger Head
+    ctx.beginPath();
+    ctx.arc(f.x, f.y - 84, 14, 0, Math.PI * 2);
+    ctx.stroke();
 
-    const sx = f.x, sy = f.y - 48, hx = sx + Math.cos(f.aimAngle) * 20, hy = sy + Math.sin(f.aimAngle) * 20;
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
+    // Longer Torso
+    ctx.beginPath();
+    ctx.moveTo(f.x, f.y - 70);
+    ctx.lineTo(f.x, f.y - 32);
+    ctx.stroke();
 
-    ctx.save(); ctx.translate(hx, hy); ctx.rotate(f.aimAngle);
+    // Wider Stance Legs
+    ctx.beginPath();
+    ctx.moveTo(f.x, f.y - 32);
+    ctx.lineTo(f.x - 14, f.y);
+    ctx.moveTo(f.x, f.y - 32);
+    ctx.lineTo(f.x + 14, f.y);
+    ctx.stroke();
+
+    // Aiming Arm
+    const sx = f.x, sy = f.y - 60;
+    const hx = sx + Math.cos(f.aimAngle) * 25, hy = sy + Math.sin(f.aimAngle) * 25;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+
+    // Larger Bow or Spear
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(f.aimAngle);
     if (f.weapon === 'bow') {
-      ctx.strokeStyle = '#d29922'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(-4, 0, 20, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
-      const pb = -f.pullRatio * 14;
-      ctx.strokeStyle = '#8b949e'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(1, -19); ctx.lineTo(pb, 0); ctx.lineTo(1, 19); ctx.stroke();
+      ctx.strokeStyle = '#d29922';
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.arc(-5, 0, 25, -Math.PI * 0.42, Math.PI * 0.42);
+      ctx.stroke();
+
+      const pb = -f.pullRatio * 17;
+      ctx.strokeStyle = '#8b949e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(1, -24);
+      ctx.lineTo(pb, 0);
+      ctx.lineTo(1, 24);
+      ctx.stroke();
+
       if (f.pullRatio > 0.05) {
-        ctx.strokeStyle = '#f0f6fc'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(pb, 0); ctx.lineTo(pb + 30, 0); ctx.stroke();
+        ctx.strokeStyle = '#f0f6fc';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(pb, 0);
+        ctx.lineTo(pb + 38, 0);
+        ctx.stroke();
       }
     } else {
-      const sh = -f.pullRatio * 12;
-      ctx.strokeStyle = '#a371f7'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(sh - 22, 0); ctx.lineTo(sh + 28, 0); ctx.stroke();
+      const sh = -f.pullRatio * 15;
+      ctx.strokeStyle = '#a371f7';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sh - 28, 0);
+      ctx.lineTo(sh + 36, 0);
+      ctx.stroke();
     }
     ctx.restore();
 
-    // Name Tag + Mini HP Bar above stickman
-    ctx.font = 'bold 11px system-ui, sans-serif';
+    // Crisp Name Tag + Wider HP Bar above stickman
+    ctx.font = 'bold 13px system-ui, sans-serif';
     ctx.fillStyle = f.slot === mySlot ? '#58a6ff' : '#c9d1d9';
     ctx.textAlign = 'center';
-    ctx.fillText(f.slot === mySlot ? `${f.name} (YOU)` : f.name, f.x, f.y - 92);
+    ctx.fillText(f.slot === mySlot ? `${f.name} (YOU)` : f.name, f.x, f.y - 114);
 
-    ctx.fillStyle = '#21262d'; ctx.fillRect(f.x - 20, f.y - 87, 40, 4);
-    ctx.fillStyle = f.color; ctx.fillRect(f.x - 20, f.y - 87, 40 * (f.hp / 100), 4);
+    ctx.fillStyle = '#21262d';
+    ctx.fillRect(f.x - 24, f.y - 108, 48, 5);
+    ctx.fillStyle = f.color;
+    ctx.fillRect(f.x - 24, f.y - 108, 48 * (f.hp / 100), 5);
   }
 
   function drawProjectile(p) {
-    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
-    const len = WEAPONS[p.weapon].length;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    const len = WEAPONS[p.weapon].length * 1.25;
     ctx.strokeStyle = p.weapon === 'spear' ? '#a371f7' : '#f0f6fc';
-    ctx.lineWidth = p.weapon === 'spear' ? 3.5 : 2.5;
-    ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
+    ctx.lineWidth = p.weapon === 'spear' ? 4.5 : 3.2;
+    ctx.beginPath();
+    ctx.moveTo(-len / 2, 0);
+    ctx.lineTo(len / 2, 0);
+    ctx.stroke();
+
     ctx.fillStyle = '#ff7b72';
-    ctx.beginPath(); ctx.moveTo(len / 2 + 6, 0); ctx.lineTo(len / 2 - 4, -4); ctx.lineTo(len / 2 - 4, 4); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(len / 2 + 8, 0);
+    ctx.lineTo(len / 2 - 5, -5.5);
+    ctx.lineTo(len / 2 - 5, 5.5);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
